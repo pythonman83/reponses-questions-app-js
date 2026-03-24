@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Corrigé complet – QCM Jury Phase 2 – Todo App JavaScript / localStorage – 20 questions/réponses – Formation DWWM Niveau 5 – MODE 83">
+    <meta name="author" content="Jean-Claude Lugo, formateur chez MODE 83">
+    <title>Corrigé Jury — Phase 2 JavaScript | Todo App | MODE 83</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-display: 'Cormorant Garamond', Georgia, serif;
+            --font-body: 'Outfit', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --bg-deep: #07070c; --bg-card: #0e0e16; --bg-elevated: #15151f; --bg-surface: #1c1c28;
+            --gold-300: #fcd34d; --gold-400: #f59e0b; --gold-500: #d97706;
+            --emerald-300: #6ee7b7; --emerald-400: #34d399; --emerald-500: #10b981;
+            --violet-400: #a78bfa; --violet-500: #8b5cf6;
+            --rose-400: #fb7185; --rose-500: #f43f5e;
+            --sky-400: #38bdf8; --sky-500: #0ea5e9;
+            --amber-400: #fbbf24; --cyan-400: #22d3ee;
+            --text-primary: #f0f0f5; --text-secondary: #9ca3af; --text-muted: #6b7280;
+            --border-subtle: rgba(255,255,255,0.06);
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+        body { font-family: var(--font-body); background: var(--bg-deep); color: var(--text-primary); line-height: 1.7; font-weight: 300; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+        ::selection { background: var(--violet-400); color: var(--bg-deep); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--violet-500), var(--sky-500)); border-radius: 4px; }
+        body::before { content: ''; position: fixed; inset: 0; background: radial-gradient(ellipse 600px 400px at 15% 10%, rgba(139,92,246,0.07) 0%, transparent 70%), radial-gradient(ellipse 500px 500px at 85% 90%, rgba(56,189,248,0.05) 0%, transparent 70%); pointer-events: none; z-index: 0; }
+        body::after { content: ''; position: fixed; inset: 0; opacity: 0.02; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; }
+
+        .sticky-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(7,7,12,0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-subtle); padding: 0 40px; }
+        .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+        .nav-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text-primary); }
+        .nav-brand-icon { width: 36px; height: 36px; background: linear-gradient(135deg, var(--violet-400), var(--sky-400)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: white; }
+        .nav-brand-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+        .nav-brand-text span { color: var(--violet-400); }
+        .nav-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 14px; background: linear-gradient(135deg, rgba(139,92,246,0.12), rgba(56,189,248,0.12)); border: 1px solid rgba(139,92,246,0.25); border-radius: 20px; font-size: 11px; font-weight: 600; color: var(--violet-400); letter-spacing: 0.05em; text-transform: uppercase; }
+        .nav-links { display: flex; gap: 6px; align-items: center; list-style: none; flex-wrap: wrap; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 500; transition: all 0.25s; }
+        .nav-links a:hover { color: var(--text-primary); background: rgba(255,255,255,0.05); }
+
+        .wrapper { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 24px; }
+
+        .hero { text-align: center; padding: 110px 0 60px; position: relative; }
+        .hero::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 240px; height: 1px; background: linear-gradient(90deg, transparent, var(--violet-400), transparent); }
+        .hero-badge { display: inline-flex; align-items: center; gap: 8px; padding: 7px 18px; background: rgba(139,92,246,0.08); border: 1px solid rgba(139,92,246,0.25); border-radius: 30px; font-size: 12px; font-weight: 600; color: var(--violet-400); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 24px; }
+        .hero h1 { font-family: var(--font-display); font-size: clamp(2.4rem, 5.5vw, 4.2rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; margin-bottom: 18px; }
+        .hero h1 .gold { background: linear-gradient(135deg, var(--gold-300), var(--gold-500)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero h1 .violet { background: linear-gradient(135deg, var(--violet-400), var(--sky-400)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-sub { font-size: 1.05rem; color: var(--text-secondary); max-width: 640px; margin: 0 auto; line-height: 1.7; }
+
+        .stats-bar { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; padding: 36px 0 0; }
+        .stat-chip { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .stat-chip strong { color: var(--text-primary); font-weight: 700; }
+        .stat-chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+        .dot-ls   { background: var(--violet-400); }
+        .dot-spa  { background: var(--cyan-400); }
+        .dot-auth { background: var(--rose-400); }
+        .dot-crud { background: var(--emerald-400); }
+        .dot-dom  { background: var(--sky-400); }
+        .dot-sec  { background: var(--rose-500); }
+        .dot-evt  { background: var(--gold-400); }
+        .dot-perf { background: var(--amber-400); }
+        .dot-a11y { background: var(--emerald-500); }
+        .dot-aud  { background: var(--cyan-400); }
+
+        .q-card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 36px 40px; margin-bottom: 28px; position: relative; overflow: hidden; transition: all 0.35s; }
+        .q-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(139,92,246,0.25), transparent); }
+        .q-card:hover { border-color: rgba(255,255,255,0.08); transform: translateY(-1px); box-shadow: 0 8px 30px rgba(0,0,0,0.25); }
+        .q-top { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+        .q-num { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.25); border-radius: 10px; font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--violet-400); flex-shrink: 0; }
+        .q-cat { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+        .cat-ls   { background: rgba(139,92,246,0.1); color: var(--violet-400); }
+        .cat-spa  { background: rgba(34,211,238,0.1); color: var(--cyan-400); }
+        .cat-auth { background: rgba(251,113,133,0.1); color: var(--rose-400); }
+        .cat-crud { background: rgba(16,185,129,0.1); color: var(--emerald-400); }
+        .cat-dom  { background: rgba(56,189,248,0.1); color: var(--sky-400); }
+        .cat-sec  { background: rgba(244,63,94,0.1); color: var(--rose-500); }
+        .cat-evt  { background: rgba(245,158,11,0.1); color: var(--gold-400); }
+        .cat-perf { background: rgba(251,191,36,0.1); color: var(--amber-400); }
+        .cat-a11y { background: rgba(16,185,129,0.1); color: var(--emerald-400); }
+        .cat-aud  { background: rgba(34,211,238,0.1); color: var(--cyan-400); }
+        .q-theme { font-size: 12px; color: var(--text-muted); font-weight: 500; margin-left: auto; }
+        .q-text { font-size: 1.08rem; font-weight: 500; line-height: 1.65; margin-bottom: 22px; color: var(--text-primary); }
+        .q-text code, .opt code, .expl code { font-family: var(--font-mono); font-size: 0.86em; background: rgba(139,92,246,0.12); color: var(--violet-400); padding: 2px 7px; border-radius: 5px; }
+        .opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .opt { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--bg-elevated); border: 2px solid var(--border-subtle); border-radius: 12px; font-size: 14px; color: var(--text-secondary); line-height: 1.5; }
+        .opt.correct { border-color: var(--emerald-400); background: rgba(16,185,129,0.07); color: var(--text-primary); }
+        .opt-letter { width: 30px; height: 30px; border-radius: 8px; background: var(--bg-surface); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--text-muted); flex-shrink: 0; }
+        .opt.correct .opt-letter { background: var(--emerald-400); color: var(--bg-deep); border-color: var(--emerald-400); }
+        .expl { display: flex; gap: 12px; align-items: flex-start; padding: 16px 20px; border-radius: 12px; background: rgba(139,92,246,0.06); border: 1px solid rgba(139,92,246,0.15); font-size: 14px; line-height: 1.7; color: #c4b5fd; }
+        .expl i { font-size: 18px; flex-shrink: 0; margin-top: 2px; color: var(--violet-400); }
+        .expl-text strong { color: var(--violet-400); font-weight: 700; }
+        .expl-code { margin-top: 12px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 10px; overflow: hidden; }
+        .expl-code-header { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+        .expl-code-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .expl-code pre { padding: 14px 16px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: var(--text-secondary); overflow-x: auto; }
+        .expl-code pre .kw { color: var(--violet-400); } .expl-code pre .fn { color: var(--sky-400); }
+        .expl-code pre .str { color: var(--emerald-400); } .expl-code pre .cmt { color: var(--text-muted); font-style: italic; }
+        .expl-code pre .num { color: var(--amber-400); } .expl-code pre .prop { color: var(--gold-300); }
+        .expl-code pre .obj { color: var(--rose-400); }
+
+        .footer { text-align: center; padding: 60px 24px 40px; border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 13px; position: relative; z-index: 1; }
+        .footer strong { color: var(--violet-400); font-weight: 600; }
+
+        @media print {
+            body { background: white; color: #111; }
+            body::before, body::after, .sticky-nav { display: none; }
+            .hero { padding-top: 20px; }
+            .q-card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; background: white; }
+            .q-card::before { display: none; }
+            .opt.correct { border-color: #10b981; background: #ecfdf5; }
+            .expl { background: #f5f3ff; border-color: #c4b5fd; color: #4c1d95; }
+            .q-num { background: #f5f3ff; border-color: #c4b5fd; color: #6d28d9; }
+        }
+        @media (max-width: 768px) {
+            .sticky-nav { padding: 0 16px; } .nav-links { display: none; }
+            .q-card { padding: 24px 20px; } .stats-bar { gap: 10px; }
+            .stat-chip { padding: 6px 12px; font-size: 12px; } .q-theme { display: none; }
+        }
+        @media (max-width: 480px) { .hero h1 { font-size: 2.2rem; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+    </style>
+</head>
+<body>
+
+<nav class="sticky-nav">
+    <div class="nav-inner">
+        <a href="#top" class="nav-brand"><div class="nav-brand-icon"><i class="bi bi-lightning-charge"></i></div><div class="nav-brand-text">MODE <span>83</span></div></a>
+        <ul class="nav-links">
+            <li><a href="#q1">Q1-5</a></li><li><a href="#q6">Q6-10</a></li><li><a href="#q11">Q11-15</a></li><li><a href="#q16">Q16-20</a></li>
+            <li><span class="nav-badge"><i class="bi bi-check-circle" aria-hidden="true"></i> Corrigé Phase 2</span></li>
+        </ul>
+    </div>
+</nav>
+
+<header class="hero" id="top">
+    <div class="wrapper">
+        <div class="hero-badge"><i class="bi bi-journal-check" aria-hidden="true"></i> Document formateur — Corrigé complet</div>
+        <h1>Corrigé Jury<br><span class="gold">Todo App</span> <span class="violet">JavaScript</span></h1>
+        <p class="hero-sub">Les 20 réponses attendues avec la bonne option identifiée, l'explication détaillée et un exemple de code pour chaque question. Document de référence pour le formateur et pour la révision des stagiaires.</p>
+        <div class="stats-bar">
+            <div class="stat-chip"><span class="dot dot-ls"></span> localStorage — <strong>3</strong></div>
+            <div class="stat-chip"><span class="dot dot-spa"></span> SPA — <strong>2</strong></div>
+            <div class="stat-chip"><span class="dot dot-auth"></span> Auth — <strong>3</strong></div>
+            <div class="stat-chip"><span class="dot dot-crud"></span> CRUD — <strong>3</strong></div>
+            <div class="stat-chip"><span class="dot dot-dom"></span> DOM — <strong>2</strong></div>
+            <div class="stat-chip"><span class="dot dot-sec"></span> Sécu — <strong>1</strong></div>
+            <div class="stat-chip"><span class="dot dot-evt"></span> Events — <strong>3</strong></div>
+            <div class="stat-chip"><span class="dot dot-perf"></span> Perf — <strong>1</strong></div>
+            <div class="stat-chip"><span class="dot dot-a11y"></span> A11y — <strong>1</strong></div>
+            <div class="stat-chip"><span class="dot dot-aud"></span> Audio — <strong>1</strong></div>
+        </div>
+    </div>
+</header>
+
+<main class="wrapper" style="padding-top: 20px; padding-bottom: 60px;">
+
+    <!-- ══ Q1 ══ -->
+    <div class="q-card" id="q1">
+        <div class="q-top"><span class="q-num">01</span><span class="q-cat cat-ls">localStorage</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> localStorage.setItem()</span></div>
+        <div class="q-text">Quelle méthode JavaScript permet de <strong>stocker une donnée</strong> dans le localStorage du navigateur ?</div>
+        <div class="opts">
+            <div class="opt correct"><span class="opt-letter">A</span><span><code>localStorage.setItem(clé, valeur)</code></span></div>
+            <div class="opt"><span class="opt-letter">B</span><span><code>localStorage.save(clé, valeur)</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>localStorage.put(clé, valeur)</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>localStorage.store(clé, valeur)</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse A.</strong> La méthode standard est <code>localStorage.setItem(clé, valeur)</code>. Elle stocke une paire clé/valeur où la valeur est <strong>toujours une chaîne de caractères</strong>. Les méthodes <code>.save()</code>, <code>.put()</code> et <code>.store()</code> n'existent pas dans l'API Web Storage. Pour relire, on utilise <code>localStorage.getItem(clé)</code>, et pour supprimer, <code>localStorage.removeItem(clé)</code>.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript</div>
+            <pre><span class="cmt">// Écrire</span>
+<span class="obj">localStorage</span>.<span class="fn">setItem</span>(<span class="str">'todoapp_current_user'</span>, <span class="str">'1'</span>);
+
+<span class="cmt">// Lire</span>
+<span class="kw">const</span> userId = <span class="obj">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'todoapp_current_user'</span>);
+
+<span class="cmt">// Supprimer</span>
+<span class="obj">localStorage</span>.<span class="fn">removeItem</span>(<span class="str">'todoapp_current_user'</span>);</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q2 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">02</span><span class="q-cat cat-ls">localStorage</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Sérialisation JSON</span></div>
+        <div class="q-text">Le localStorage ne stocke que des <strong>chaînes de caractères</strong>. Comment stocker un <strong>tableau d'objets</strong> JavaScript ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Avec <code>localStorage.setItem(clé, tableau)</code> directement</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Avec <code>localStorage.setItem(clé, JSON.stringify(tableau))</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Avec <code>localStorage.setArray(clé, tableau)</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Avec <code>localStorage.setItem(clé, tableau.toString())</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>JSON.stringify()</code> convertit un objet ou tableau JavaScript en chaîne JSON. Pour relire, on utilise <code>JSON.parse()</code>. C'est le pattern <strong>obligatoire</strong> pour toute donnée structurée dans le localStorage. L'option A stockerait <code>[object Object]</code> (la conversion implicite en chaîne). L'option D (<code>.toString()</code>) perdrait la structure des objets.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript</div>
+            <pre><span class="cmt">// Écriture : objet → chaîne JSON</span>
+<span class="kw">const</span> users = [{ <span class="prop">id</span>: <span class="num">1</span>, <span class="prop">username</span>: <span class="str">"Jean"</span> }];
+<span class="obj">localStorage</span>.<span class="fn">setItem</span>(<span class="str">'todoapp_users'</span>, <span class="obj">JSON</span>.<span class="fn">stringify</span>(users));
+
+<span class="cmt">// Lecture : chaîne JSON → objet</span>
+<span class="kw">const</span> data = <span class="obj">JSON</span>.<span class="fn">parse</span>(<span class="obj">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'todoapp_users'</span>));</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q3 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">03</span><span class="q-cat cat-ls">localStorage</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Structure des 5 clés</span></div>
+        <div class="q-text">Dans la Todo App, combien de <strong>clés localStorage</strong> sont utilisées et quelle est la clé qui stocke l'ID de l'utilisateur connecté ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>3 clés — <code>todoapp_session</code></span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>5 clés — <code>todoapp_current_user</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>2 clés — <code>todoapp_logged_in</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>5 clés — <code>todoapp_session_id</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> L'application utilise exactement 5 clés : <code>todoapp_users</code> (tableau des utilisateurs), <code>todoapp_todos</code> (tableau des tâches), <code>todoapp_current_user</code> (ID de la session), <code>todoapp_next_user_id</code> (compteur auto-incrémenté), et <code>todoapp_next_todo_id</code> (compteur auto-incrémenté). L'option D a le bon nombre mais le mauvais nom de clé pour la session.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — initStorage()</div>
+            <pre><span class="kw">function</span> <span class="fn">initStorage</span>() {
+    <span class="kw">if</span> (!<span class="obj">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'todoapp_users'</span>))        <span class="obj">localStorage</span>.<span class="fn">setItem</span>(<span class="str">'todoapp_users'</span>, <span class="str">'[]'</span>);
+    <span class="kw">if</span> (!<span class="obj">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'todoapp_todos'</span>))        <span class="obj">localStorage</span>.<span class="fn">setItem</span>(<span class="str">'todoapp_todos'</span>, <span class="str">'[]'</span>);
+    <span class="kw">if</span> (!<span class="obj">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'todoapp_next_user_id'</span>)) <span class="obj">localStorage</span>.<span class="fn">setItem</span>(<span class="str">'todoapp_next_user_id'</span>, <span class="str">'1'</span>);
+    <span class="kw">if</span> (!<span class="obj">localStorage</span>.<span class="fn">getItem</span>(<span class="str">'todoapp_next_todo_id'</span>)) <span class="obj">localStorage</span>.<span class="fn">setItem</span>(<span class="str">'todoapp_next_todo_id'</span>, <span class="str">'1'</span>);
+}</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q4 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">04</span><span class="q-cat cat-spa">Architecture SPA</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> SPA (Single Page Application)</span></div>
+        <div class="q-text">Qu'est-ce qu'une <strong>SPA (Single Page Application)</strong> et comment la navigation est-elle gérée dans la Todo App ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Plusieurs fichiers HTML — le navigateur charge une nouvelle page à chaque clic</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Un seul fichier HTML — JavaScript affiche/masque les vues avec <code>classList.add/remove('active')</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Un seul fichier HTML — les pages sont chargées via AJAX depuis un serveur</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Un framework comme React qui gère automatiquement le routage</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> Dans une SPA, tout le HTML est dans un seul fichier. Les 3 vues (<code>#page-login</code>, <code>#page-index</code>, <code>#page-profile</code>) sont présentes dans le DOM en permanence. La fonction <code>showPage(pageName)</code> retire la classe <code>active</code> de toutes les pages puis l'ajoute à celle demandée. Il n'y a aucun rechargement, aucune requête serveur, aucun framework.</div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q5 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">05</span><span class="q-cat cat-spa">Architecture SPA</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> querySelectorAll + classList</span></div>
+        <div class="q-text">Quelle ligne de code JavaScript <strong>masque toutes les pages</strong> de l'application en une seule instruction ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span><code>document.getElementById('page').style.display = 'none'</code></span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>document.getElementsByClassName('page').hide()</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>$('.page').fadeOut()</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>querySelectorAll('.page')</code> retourne un <code>NodeList</code> de tous les éléments ayant la classe <code>page</code>. <code>.forEach()</code> itère sur chacun. <code>classList.remove('active')</code> retire la classe qui contrôle l'affichage CSS. L'option A ne cible qu'un seul élément par <code>id</code>. L'option C : <code>.hide()</code> n'existe pas en JS natif. L'option D utilise jQuery (non requis).</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — showPage()</div>
+            <pre><span class="kw">function</span> <span class="fn">showPage</span>(pageName) {
+    <span class="cmt">// 1. Masquer TOUTES les pages</span>
+    document.<span class="fn">querySelectorAll</span>(<span class="str">'.page'</span>).<span class="fn">forEach</span>(p => p.<span class="prop">classList</span>.<span class="fn">remove</span>(<span class="str">'active'</span>));
+    <span class="cmt">// 2. Afficher celle demandée</span>
+    document.<span class="fn">getElementById</span>(<span class="str">'page-'</span> + pageName).<span class="prop">classList</span>.<span class="fn">add</span>(<span class="str">'active'</span>);
+}</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q6 ══ -->
+    <div class="q-card" id="q6">
+        <div class="q-top"><span class="q-num">06</span><span class="q-cat cat-auth">Authentification</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> handleRegister() validations</span></div>
+        <div class="q-text">Lors de l'<strong>inscription</strong>, quelles validations JavaScript la fonction <code>handleRegister()</code> doit-elle effectuer ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Uniquement vérifier que les champs ne sont pas vides</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Champs obligatoires + format email (regex) + mot de passe ≥ 6 caractères + unicité du username et email</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Format email uniquement, le navigateur gère le reste</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Champs obligatoires + vérification CAPTCHA côté serveur</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>handleRegister()</code> effectue 4 niveaux de validation : champs non vides (<code>.trim()</code>), regex email (<code>/^[^\s@]+@[^\s@]+\.[^\s@]+$/</code>), longueur du mot de passe (≥ 6 caractères), et vérification de l'unicité du username/email dans le tableau <code>todoapp_users</code> avec <code>.some()</code>. L'option D est impossible sans serveur back-end.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — Validation email</div>
+            <pre><span class="kw">const</span> emailRegex = <span class="str">/^[^\s@]+@[^\s@]+\.[^\s@]+$/</span>;
+<span class="kw">if</span> (!emailRegex.<span class="fn">test</span>(email)) {
+    <span class="fn">showMessage</span>(<span class="str">'auth-message'</span>, <span class="str">"Format d'email invalide."</span>, <span class="str">'error'</span>);
+    <span class="kw">return</span>;
+}</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q7 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">07</span><span class="q-cat cat-auth">Authentification</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Array.find() — handleLogin</span></div>
+        <div class="q-text">Dans <code>handleLogin()</code>, comment l'application <strong>recherche-t-elle</strong> un utilisateur dans le localStorage ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Par <code>username</code> uniquement avec <code>===</code></span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Par <code>username</code> OU <code>email</code> (insensible à la casse) avec <code>.find()</code> + <code>.toLowerCase()</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Par un identifiant numérique fourni par le formulaire</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Par <code>email</code> uniquement avec <code>indexOf()</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> L'utilisateur peut se connecter avec son username <strong>OU</strong> son email. <code>.find()</code> parcourt le tableau et retourne le premier élément qui satisfait la condition. La comparaison en <code>.toLowerCase()</code> rend la recherche insensible à la casse (« Jean » = « jean »).</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript</div>
+            <pre><span class="kw">const</span> user = users.<span class="fn">find</span>(u =>
+    u.<span class="prop">username</span>.<span class="fn">toLowerCase</span>() === input.<span class="fn">toLowerCase</span>() ||
+    u.<span class="prop">email</span>.<span class="fn">toLowerCase</span>()    === input.<span class="fn">toLowerCase</span>()
+);</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q8 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">08</span><span class="q-cat cat-auth">Authentification</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Persistance de session</span></div>
+        <div class="q-text">Comment la <strong>session persiste-t-elle</strong> après le rechargement de la page (F5) ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Grâce à un cookie de session HTTP défini par le serveur</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Au <code>DOMContentLoaded</code>, le script vérifie si <code>todoapp_current_user</code> existe dans le localStorage et redirige automatiquement</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Le navigateur garde en mémoire les variables JavaScript après un rechargement</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Grâce à <code>sessionStorage</code> qui persiste tant que l'onglet est ouvert</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> Au chargement, l'événement <code>DOMContentLoaded</code> exécute la vérification : si <code>todoapp_current_user</code> contient un ID valide, <code>showPage('index')</code> est appelé directement. L'option C est fausse — les variables JS sont perdues au rechargement. L'option D (<code>sessionStorage</code>) serait partiellement correcte mais l'app utilise <code>localStorage</code> qui persiste même après fermeture du navigateur.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — DOMContentLoaded</div>
+            <pre>document.<span class="fn">addEventListener</span>(<span class="str">'DOMContentLoaded'</span>, <span class="kw">function</span>() {
+    <span class="fn">initStorage</span>();
+    <span class="kw">const</span> currentUserId = <span class="fn">getCurrentUserId</span>();
+    <span class="kw">if</span> (currentUserId) {
+        <span class="kw">const</span> user = <span class="fn">getCurrentUser</span>();
+        <span class="kw">if</span> (user) <span class="fn">showPage</span>(<span class="str">'index'</span>);    <span class="cmt">// Session valide → page index</span>
+        <span class="kw">else</span>     <span class="fn">showPage</span>(<span class="str">'login'</span>);    <span class="cmt">// ID invalide → nettoyage</span>
+    } <span class="kw">else</span> {
+        <span class="fn">showPage</span>(<span class="str">'login'</span>);              <span class="cmt">// Pas connecté → login</span>
+    }
+});</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q9 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">09</span><span class="q-cat cat-crud">CRUD Tâches</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Structure objet Todo</span></div>
+        <div class="q-text">La fonction <code>addTodo()</code> doit créer un objet tâche. Quelles propriétés cet objet doit-il contenir au minimum ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span><code>id</code> et <code>task</code> uniquement</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>id</code>, <code>user_id</code>, <code>task</code>, <code>priority</code>, <code>completed</code>, <code>created_at</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>task</code>, <code>priority</code> et <code>done</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>id</code>, <code>task</code> et <code>date</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> L'objet todo complet contient : <code>id</code> (auto-incrémenté), <code>user_id</code> (lien vers le créateur, pour filtrer les tâches par utilisateur), <code>task</code> (texte), <code>priority</code> (<code>'low'</code>/<code>'medium'</code>/<code>'high'</code>), <code>completed</code> (<code>false</code> par défaut), et <code>created_at</code> (timestamp ISO). Le <code>user_id</code> est essentiel car plusieurs utilisateurs partagent le même localStorage.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — addTodo()</div>
+            <pre><span class="kw">const</span> newTodo = {
+    <span class="prop">id</span>:         <span class="fn">getNextTodoId</span>(),
+    <span class="prop">user_id</span>:    <span class="fn">getCurrentUserId</span>(),
+    <span class="prop">task</span>:       taskText,
+    <span class="prop">priority</span>:   priorityValue,       <span class="cmt">// 'low' | 'medium' | 'high'</span>
+    <span class="prop">completed</span>:  <span class="kw">false</span>,
+    <span class="prop">created_at</span>: <span class="kw">new</span> <span class="obj">Date</span>().<span class="fn">toISOString</span>()
+};</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q10 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">10</span><span class="q-cat cat-crud">CRUD Tâches</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Toggle booléen</span></div>
+        <div class="q-text">Comment la fonction <code>toggleTodo(id)</code> <strong>bascule-t-elle</strong> l'état d'une tâche entre « en cours » et « terminée » ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Elle supprime la tâche et en crée une nouvelle avec l'état inversé</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Elle trouve la tâche par <code>id</code>, inverse <code>todo.completed</code> avec <code>!todo.completed</code>, met à jour <code>updated_at</code>, et sauvegarde</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Elle change la classe CSS de l'élément DOM directement sans toucher au localStorage</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Elle modifie la propriété <code>checked</code> d'un input checkbox dans le HTML</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> On utilise <code>.find()</code> pour localiser la tâche par son <code>id</code>, on inverse le booléen avec l'opérateur <code>!</code> (<code>todo.completed = !todo.completed</code>), on met à jour <code>updated_at</code>, on sauvegarde le tableau complet dans le localStorage, puis on rafraîchit l'affichage. L'option C est fausse car modifier uniquement le DOM sans mettre à jour le localStorage perdrait la modification au rechargement.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript</div>
+            <pre><span class="kw">const</span> todo = todos.<span class="fn">find</span>(t => t.<span class="prop">id</span> === id);
+todo.<span class="prop">completed</span>  = !todo.<span class="prop">completed</span>;  <span class="cmt">// true → false, false → true</span>
+todo.<span class="prop">updated_at</span> = <span class="kw">new</span> <span class="obj">Date</span>().<span class="fn">toISOString</span>();
+<span class="fn">saveTodos</span>(todos);
+<span class="fn">refreshIndexPage</span>();</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q11 ══ -->
+    <div class="q-card" id="q11">
+        <div class="q-top"><span class="q-num">11</span><span class="q-cat cat-crud">CRUD Tâches</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Array.filter() suppression</span></div>
+        <div class="q-text">Quelle méthode de tableau JavaScript est la plus adaptée pour <strong>supprimer</strong> une tâche par son <code>id</code> ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span><code>todos.splice(id, 1)</code></span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>todos.filter(t => t.id !== id)</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>todos.delete(id)</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>todos.remove(id)</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>.filter()</code> retourne un <strong>nouveau tableau</strong> contenant toutes les tâches sauf celle dont l'<code>id</code> correspond. C'est la méthode idiomatique en JavaScript. L'option A (<code>splice</code>) utilise un <em>index de position</em> dans le tableau, pas un ID métier. Les options C et D n'existent pas en JavaScript natif.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — deleteTodo()</div>
+            <pre><span class="kw">function</span> <span class="fn">deleteTodo</span>(id) {
+    <span class="kw">if</span> (!<span class="fn">confirm</span>(<span class="str">'Supprimer cette tâche ?'</span>)) <span class="kw">return</span>;
+    <span class="kw">let</span> todos = <span class="fn">getTodos</span>();
+    todos = todos.<span class="fn">filter</span>(t => t.<span class="prop">id</span> !== id);  <span class="cmt">// Garde tout SAUF l'id ciblé</span>
+    <span class="fn">saveTodos</span>(todos);
+    <span class="fn">refreshIndexPage</span>();
+}</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q12 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">12</span><span class="q-cat cat-dom">Manipulation DOM</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Template literals + innerHTML</span></div>
+        <div class="q-text">Dans <code>renderTodos()</code>, comment les tâches sont-elles <strong>affichées dynamiquement</strong> dans la page ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Le HTML des tâches est écrit en dur dans le fichier et modifié avec CSS</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>On construit une chaîne HTML avec des template literals (<code>`…${variable}…`</code>) puis on l'injecte avec <code>container.innerHTML = html</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>On utilise <code>document.write()</code> pour écrire les tâches</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>On clone un template DOM pour chaque tâche avec <code>cloneNode()</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> La fonction parcourt le tableau des todos avec <code>.forEach()</code>, construit le HTML de chaque tâche grâce aux <strong>template literals ES6</strong> (backticks <code>`…`</code> avec interpolation <code>${…}</code>), concatène le tout dans une variable <code>html</code>, puis remplace d'un coup le contenu du conteneur avec <code>innerHTML</code>. L'option A décrit la Phase 1 CSS-Only, pas la Phase 2.</div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q13 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">13</span><span class="q-cat cat-dom">Manipulation DOM</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> textContent vs innerHTML</span></div>
+        <div class="q-text">Quelle est la différence entre <code>textContent</code> et <code>innerHTML</code> pour modifier un élément du DOM ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Aucune différence, ils font exactement la même chose</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>textContent</code> insère du texte brut (sûr), <code>innerHTML</code> interprète le HTML (risque XSS si non échappé)</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>textContent</code> est plus lent que <code>innerHTML</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>innerHTML</code> ne fonctionne que sur les éléments <code>&lt;div&gt;</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>textContent</code> traite la valeur comme du texte pur — les balises HTML ne sont <strong>pas</strong> interprétées. C'est sûr et performant pour les mises à jour simples (stats, username). <code>innerHTML</code> interprète le HTML, ce qui est nécessaire pour injecter du contenu structuré (liste de tâches) mais <strong>dangereux</strong> si le contenu provient de l'utilisateur sans échappement (faille XSS).</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript</div>
+            <pre><span class="cmt">// textContent → texte brut (sûr pour les données simples)</span>
+document.<span class="fn">getElementById</span>(<span class="str">'stat-total'</span>).<span class="prop">textContent</span> = <span class="num">42</span>;
+
+<span class="cmt">// innerHTML → interprète le HTML (nécessite escapeHtml pour les données user)</span>
+container.<span class="prop">innerHTML</span> = <span class="str">`&lt;div&gt;${</span><span class="fn">escapeHtml</span>(todo.task)<span class="str">}&lt;/div&gt;`</span>;</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q14 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">14</span><span class="q-cat cat-sec">Sécurité</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> Protection XSS (escapeHtml)</span></div>
+        <div class="q-text">Pourquoi est-il <strong>obligatoire</strong> d'utiliser une fonction <code>escapeHtml()</code> avant d'injecter du texte utilisateur dans <code>innerHTML</code> ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Pour que le texte s'affiche en gras automatiquement</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Pour empêcher l'injection de code malveillant (XSS) — un utilisateur pourrait taper <code>&lt;script&gt;alert(…)&lt;/script&gt;</code> comme nom de tâche</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Pour convertir les emojis en texte lisible</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Pour respecter l'encodage UTF-8 du document</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> Sans échappement, un utilisateur pourrait entrer du code JavaScript dans un champ de formulaire (ex : <code>&lt;script&gt;document.cookie&lt;/script&gt;</code>). Ce code serait <strong>exécuté</strong> par le navigateur lors de l'injection via <code>innerHTML</code>. La fonction <code>escapeHtml()</code> convertit les caractères dangereux (<code>&lt;</code>, <code>&gt;</code>, <code>&amp;</code>, <code>"</code>) en entités HTML inoffensives (<code>&amp;lt;</code>, <code>&amp;gt;</code>, etc.).</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — escapeHtml()</div>
+            <pre><span class="kw">function</span> <span class="fn">escapeHtml</span>(text) {
+    <span class="kw">const</span> map = { <span class="str">'&amp;'</span>: <span class="str">'&amp;amp;'</span>, <span class="str">'&lt;'</span>: <span class="str">'&amp;lt;'</span>, <span class="str">'&gt;'</span>: <span class="str">'&amp;gt;'</span>, <span class="str">'"'</span>: <span class="str">'&amp;quot;'</span> };
+    <span class="kw">return</span> text.<span class="fn">replace</span>(<span class="str">/[&amp;&lt;&gt;"]/g</span>, m => map[m]);
+}</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q15 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">15</span><span class="q-cat cat-evt">Événements</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> onclick vs addEventListener</span></div>
+        <div class="q-text">Quelle est la différence entre un <code>onclick="…"</code> dans le HTML et un <code>addEventListener('click', …)</code> en JavaScript ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Aucune différence, les deux sont identiques</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>onclick</code> est défini dans le HTML (inline), <code>addEventListener</code> est ajouté via JS et permet d'attacher plusieurs handlers au même élément</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>addEventListener</code> ne fonctionne que sur les boutons</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>onclick</code> est plus performant que <code>addEventListener</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>onclick</code> est un attribut HTML inline — pratique mais limité à <strong>un seul handler</strong> par élément. <code>addEventListener</code> est la méthode DOM standard : elle permet d'attacher <strong>plusieurs listeners</strong>, de choisir la phase (capture/bubbling), et de passer des options (<code>{ passive: true }</code>, <code>{ once: true }</code>). Dans la Todo App, les deux approches coexistent selon le contexte.</div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q16 ══ -->
+    <div class="q-card" id="q16">
+        <div class="q-top"><span class="q-num">16</span><span class="q-cat cat-evt">Événements</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> keypress Enter</span></div>
+        <div class="q-text">Dans <code>setupKeyboardEvents()</code>, comment permettre à l'utilisateur de <strong>soumettre un formulaire en appuyant sur Entrée</strong> ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span><code>input.addEventListener('submit', function() { … })</code></span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>input.addEventListener('keypress', function(e) { if (e.key === 'Enter') handleLogin(); })</code></span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>input.onEnter = function() { handleLogin(); }</code></span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>document.addEventListener('keydown', function() { handleLogin(); })</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> On écoute l'événement <code>keypress</code> sur chaque champ. L'objet événement <code>e</code> contient <code>e.key</code> qui indique quelle touche a été pressée. Si c'est <code>'Enter'</code>, on appelle la fonction de soumission. L'option A est fausse car <code>submit</code> est un événement de <code>&lt;form&gt;</code>, pas d'<code>&lt;input&gt;</code>. L'option D écouterait sur <strong>tout</strong> le document, déclenchant la soumission depuis n'importe quel champ.</div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q17 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">17</span><span class="q-cat cat-evt">Événements</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> DOMContentLoaded</span></div>
+        <div class="q-text">Quel événement déclenche l'<strong>initialisation complète</strong> de la Todo App et pourquoi est-il préférable à <code>window.onload</code> ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span><code>window.onload</code> — il attend le chargement complet de la page</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span><code>DOMContentLoaded</code> — il se déclenche dès que le HTML est parsé, sans attendre les images et CSS externes</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span><code>document.onready</code> — c'est la méthode native JavaScript</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span><code>body.onload</code> — il se déclenche quand le body est prêt</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> <code>DOMContentLoaded</code> est déclenché dès que l'arbre DOM est construit, <strong>avant</strong> le chargement des images, polices et CSS externes. C'est plus rapide que <code>window.onload</code> (option A) qui attend tout. L'option C (<code>document.onready</code>) n'existe pas en JS natif — c'est une syntaxe jQuery (<code>$(document).ready()</code>).</div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q18 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">18</span><span class="q-cat cat-perf">Performance</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> requestAnimationFrame + passive</span></div>
+        <div class="q-text">Pourquoi la Todo App utilise-t-elle <code>requestAnimationFrame()</code> et <code>{ passive: true }</code> dans le listener de scroll ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Pour ajouter des animations 3D au scroll</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Pour limiter l'exécution au rythme du rafraîchissement écran (<code>requestAnimationFrame</code>) et signaler qu'on n'appellera pas <code>preventDefault()</code> (<code>passive</code>), améliorant la fluidité</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Pour que le scroll fonctionne sur mobile uniquement</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Pour enregistrer les données de scroll dans le localStorage</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> L'événement <code>scroll</code> se déclenche des dizaines de fois par seconde. <code>requestAnimationFrame()</code> synchronise les calculs avec le cycle de rendu du navigateur (~60 fps), évitant les calculs inutiles entre deux frames. L'option <code>{ passive: true }</code> indique au navigateur qu'on ne bloquera jamais le scroll avec <code>preventDefault()</code>, permettant une optimisation interne du compositing.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript</div>
+            <pre>window.<span class="fn">addEventListener</span>(<span class="str">'scroll'</span>, <span class="kw">function</span>() {
+    <span class="kw">if</span> (!scrollTicking) {
+        <span class="fn">requestAnimationFrame</span>(<span class="kw">function</span>() {
+            <span class="cmt">// Calculs visuels ici (affichage bouton, progression…)</span>
+            scrollTicking = <span class="kw">false</span>;
+        });
+        scrollTicking = <span class="kw">true</span>;
+    }
+}, { <span class="prop">passive</span>: <span class="kw">true</span> });</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q19 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">19</span><span class="q-cat cat-a11y">Accessibilité</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> ARIA live region</span></div>
+        <div class="q-text">À quoi sert la fonction <code>announceToScreenReader(message)</code> et comment fonctionne-t-elle ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Elle affiche une popup modale avec le message pour tous les utilisateurs</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Elle modifie le <code>textContent</code> d'une zone <code>aria-live="polite"</code> cachée, ce qui provoque une annonce vocale par le lecteur d'écran</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Elle joue un son via la Web Audio API pour les utilisateurs malvoyants</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Elle change la couleur de fond de la page pour signaler une action</span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> Une zone <code>aria-live="polite"</code> est surveillée en permanence par les lecteurs d'écran (JAWS, NVDA, VoiceOver). Quand son <code>textContent</code> change, le lecteur annonce le nouveau texte à voix haute. La zone est masquée visuellement (classe <code>.sr-only</code>) mais reste dans l'arbre d'accessibilité. L'astuce <code>requestAnimationFrame</code> garantit que le navigateur détecte le changement même si le contenu précédent est identique.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript + HTML</div>
+            <pre><span class="cmt">&lt;!-- HTML : zone cachée mais accessible --&gt;</span>
+&lt;<span class="obj">div</span> <span class="prop">id</span>=<span class="str">"aria-live-region"</span> <span class="prop">class</span>=<span class="str">"sr-only"</span>
+     <span class="prop">aria-live</span>=<span class="str">"polite"</span> <span class="prop">aria-atomic</span>=<span class="str">"true"</span>&gt;&lt;/<span class="obj">div</span>&gt;
+
+<span class="cmt">// JavaScript : annoncer un message</span>
+<span class="kw">function</span> <span class="fn">announceToScreenReader</span>(message) {
+    <span class="kw">const</span> region = document.<span class="fn">getElementById</span>(<span class="str">'aria-live-region'</span>);
+    region.<span class="prop">textContent</span> = <span class="str">''</span>;
+    <span class="fn">requestAnimationFrame</span>(() => { region.<span class="prop">textContent</span> = message; });
+}</pre></div>
+        </div></div>
+    </div>
+
+    <!-- ══ Q20 ══ -->
+    <div class="q-card">
+        <div class="q-top"><span class="q-num">20</span><span class="q-cat cat-aud">Web Audio API</span><span class="q-theme"><i class="bi bi-tag" aria-hidden="true"></i> AudioContext lazy init</span></div>
+        <div class="q-text">Pourquoi l'<code>AudioContext</code> de la Web Audio API est-il initialisé en <strong>lazy loading</strong> (uniquement lors de la première interaction utilisateur) ?</div>
+        <div class="opts">
+            <div class="opt"><span class="opt-letter">A</span><span>Pour économiser de la mémoire vive du navigateur</span></div>
+            <div class="opt correct"><span class="opt-letter">B</span><span>Parce que les navigateurs modernes bloquent la lecture audio automatique — l'<code>AudioContext</code> ne peut être créé ou repris (<code>resume()</code>) qu'après une interaction utilisateur</span></div>
+            <div class="opt"><span class="opt-letter">C</span><span>Pour que le son se charge plus vite au premier clic</span></div>
+            <div class="opt"><span class="opt-letter">D</span><span>Parce que l'API n'est pas disponible avant le <code>DOMContentLoaded</code></span></div>
+        </div>
+        <div class="expl"><i class="bi bi-lightbulb-fill" aria-hidden="true"></i><div>
+            <div class="expl-text"><strong>Réponse B.</strong> Les navigateurs modernes (Chrome, Safari, Firefox) appliquent une <strong>politique « autoplay » stricte</strong> : tout contexte audio doit être initié par une action utilisateur explicite (clic, keypress). Si on crée un <code>AudioContext</code> avant toute interaction, il est automatiquement suspendu (<code>state: 'suspended'</code>). C'est pourquoi <code>ensureAudioContext()</code> est appelée uniquement lors du clic et appelle <code>audioCtx.resume()</code> si nécessaire.</div>
+            <div class="expl-code"><div class="expl-code-header"><span class="dot" style="background:#ef4444"></span><span class="dot" style="background:#eab308"></span><span class="dot" style="background:#22c55e"></span> JavaScript — Lazy init</div>
+            <pre><span class="kw">let</span> audioCtx = <span class="kw">null</span>;  <span class="cmt">// Pas créé au chargement</span>
+
+<span class="kw">function</span> <span class="fn">ensureAudioContext</span>() {
+    <span class="kw">if</span> (!audioCtx) {
+        audioCtx = <span class="kw">new</span> (window.<span class="obj">AudioContext</span> || window.<span class="obj">webkitAudioContext</span>)();
+    }
+    <span class="kw">if</span> (audioCtx.<span class="prop">state</span> === <span class="str">'suspended'</span>) {
+        audioCtx.<span class="fn">resume</span>();  <span class="cmt">// Reprend après interaction user</span>
+    }
+}</pre></div>
+        </div></div>
+    </div>
+
+</main>
+
+<footer class="footer">
+    <p>
+        <strong>MODE 83</strong> — Centre de formation numérique · Draguignan, Var<br>
+        Corrigé rédigé par <strong>Jean-Claude Lugo</strong>, formateur Développeur Web &amp; Médiateur Numérique<br>
+        Formation DWWM — Titre Professionnel Niveau 5 — Année 2025-2026<br><br>
+        <span style="opacity: 0.6;">Document confidentiel destiné au formateur et à la révision des stagiaires.</span>
+    </p>
+</footer>
+
+</body>
+</html>
